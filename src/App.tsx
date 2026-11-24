@@ -23,9 +23,9 @@ import {
 import {
   loadRecoveryState,
   resetToBlankState,
-  resetToDemoState,
   saveRecoveryState,
 } from './utils/storage';
+import { sendLocalNotification } from './utils/notifications';
 import { LayoutShell } from './components/LayoutShell';
 import { DashboardView } from './components/DashboardView';
 import { DailyTrackerView } from './components/DailyTrackerView';
@@ -48,36 +48,32 @@ export default function App() {
     saveRecoveryState(state);
   }, [state]);
 
-  // Check enabled smart reminders every 30s while app is open
+  // Check enabled smart reminders every 20s while app is open (with 5-min catch-up window)
   useEffect(() => {
     const checkReminders = () => {
       const now = new Date();
-      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(
-        now.getMinutes()
-      ).padStart(2, '0')}`;
-      if (hhmm === lastTriggeredMinute) return;
+      const todayStr = toLocalDateKey(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
       const weekday = now.toLocaleDateString('en-US', { weekday: 'short' });
-      const due = state.reminders.find(
-        (r) => r.enabled && r.time === hhmm && r.days.includes(weekday)
-      );
+
+      const due = state.reminders.find((r) => {
+        if (!r.enabled || !r.days.includes(weekday)) return false;
+        const [hh, mm] = r.time.split(':').map(Number);
+        const remMinutes = hh * 60 + mm;
+        const key = `${todayStr}:${r.id}:${r.time}`;
+        if (lastTriggeredMinute === key) return false;
+        return nowMinutes >= remMinutes && nowMinutes <= remMinutes + 5;
+      });
+
       if (due) {
-        setLastTriggeredMinute(hhmm);
+        const key = `${todayStr}:${due.id}:${due.time}`;
+        setLastTriggeredMinute(key);
         setDueReminderText(`Reminder (${due.time}): ${due.title}`);
-        if (
-          typeof window !== 'undefined' &&
-          'Notification' in window &&
-          Notification.permission === 'granted'
-        ) {
-          try {
-            new Notification('Stayhard Reminder', { body: due.title });
-          } catch {
-            // Fallback to in-app banner already set
-          }
-        }
+        void sendLocalNotification('Stayhard Reminder', due.title);
       }
     };
     checkReminders();
-    const id = window.setInterval(checkReminders, 30000);
+    const id = window.setInterval(checkReminders, 20000);
     return () => window.clearInterval(id);
   }, [state.reminders, lastTriggeredMinute]);
 
@@ -274,7 +270,7 @@ export default function App() {
             onDeleteReminder={handleDeleteReminder}
             onImportState={(next) => setState(next)}
             onResetBlank={() => setState(resetToBlankState())}
-            onResetDemo={() => setState(resetToDemoState())}
+            onShowInAppBanner={(msg) => setDueReminderText(msg)}
           />
         )}
       </LayoutShell>

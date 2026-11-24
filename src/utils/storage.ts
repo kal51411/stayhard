@@ -1,18 +1,15 @@
 import type { RecoveryState } from '../types/recovery';
-import { createBlankState, createSeedState, toLocalDateKey } from './recoveryEngine';
+import { createBlankState, toLocalDateKey } from './recoveryEngine';
 
-const STORAGE_KEY = 'stayhard_recovery_state_v1';
-const LEGACY_STORAGE_KEY = 'vero_recovery_state_v1';
+const STORAGE_KEY = 'stayhard_state_v2';
 
 export function loadRecoveryState(): RecoveryState {
   try {
-    const raw =
-      window.localStorage.getItem(STORAGE_KEY) ??
-      window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const seeded = createSeedState(toLocalDateKey());
-      saveRecoveryState(seeded);
-      return seeded;
+      const fresh = createBlankState(toLocalDateKey());
+      saveRecoveryState(fresh);
+      return fresh;
     }
     const parsed = JSON.parse(raw) as Partial<RecoveryState>;
     if (
@@ -24,7 +21,7 @@ export function loadRecoveryState(): RecoveryState {
       !Array.isArray(parsed.challenges) ||
       !Array.isArray(parsed.reminders)
     ) {
-      return createSeedState(toLocalDateKey());
+      return createBlankState(toLocalDateKey());
     }
     return {
       version: parsed.version ?? 1,
@@ -39,7 +36,7 @@ export function loadRecoveryState(): RecoveryState {
       activeRecoveryPlan: parsed.activeRecoveryPlan ?? null,
     };
   } catch {
-    return createSeedState(toLocalDateKey());
+    return createBlankState(toLocalDateKey());
   }
 }
 
@@ -55,12 +52,6 @@ export function resetToBlankState(): RecoveryState {
   const blank = createBlankState(toLocalDateKey());
   saveRecoveryState(blank);
   return blank;
-}
-
-export function resetToDemoState(): RecoveryState {
-  const demo = createSeedState(toLocalDateKey());
-  saveRecoveryState(demo);
-  return demo;
 }
 
 export function validateImportedState(rawJson: string): RecoveryState | null {

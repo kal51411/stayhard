@@ -7,8 +7,11 @@ import {
   LifeBuoy,
   ShieldCheck,
   SlidersHorizontal,
+  WifiOff,
 } from 'lucide-react';
 import type { NavTab } from '../types/recovery';
+import { useOnlineStatus } from '../hooks/usePWAInstall';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface LayoutShellProps {
   activeTab: NavTab;
@@ -61,6 +64,8 @@ export function LayoutShell({
   onDismissDueReminder,
   children,
 }: LayoutShellProps) {
+  const isOnline = useOnlineStatus();
+
   return (
     <div className="min-h-screen bg-[#090B0E] text-slate-100 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
@@ -112,7 +117,8 @@ export function LayoutShell({
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/[0.08]">
+        <div className="p-4 border-t border-white/[0.08] space-y-3">
+          <PWAInstallButton variant="compact" />
           <div className="flex items-start gap-2.5 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
@@ -159,6 +165,14 @@ export function LayoutShell({
             )}
           </div>
         </header>
+
+        {/* Offline Mode Banner */}
+        {!isOnline && (
+          <div className="mx-4 lg:mx-8 mt-4 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-200">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>Offline mode active — all your logs continue saving locally.</span>
+          </div>
+        )}
 
         {/* Optional In-App Due Reminder Banner */}
         {dueReminderText && (

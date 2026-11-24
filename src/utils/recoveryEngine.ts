@@ -412,7 +412,7 @@ export function calculateStreaks(
     (u.actionTaken || '').toLowerCase().includes('sos')
   ).length;
   const cleanRatePercent =
-    totalLoggedDays > 0 ? Math.round((totalCleanDays / totalLoggedDays) * 100) : 100;
+    totalLoggedDays > 0 ? Math.round((totalCleanDays / totalLoggedDays) * 100) : 0;
 
   return {
     currentStreak,

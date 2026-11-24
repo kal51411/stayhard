@@ -1,15 +1,20 @@
 import React, { useRef, useState } from 'react';
 import {
   Bell,
+  BellRing,
   Download,
   Lock,
   Plus,
-  RotateCcw,
   Trash2,
   Upload,
 } from 'lucide-react';
 import type { RecoveryState, ReminderItem } from '../types/recovery';
+import {
+  requestNotificationPermission,
+  sendLocalNotification,
+} from '../utils/notifications';
 import { validateImportedState } from '../utils/storage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsRemindersViewProps {
   state: RecoveryState;
@@ -18,7 +23,7 @@ interface SettingsRemindersViewProps {
   onDeleteReminder: (id: string) => void;
   onImportState: (next: RecoveryState) => void;
   onResetBlank: () => void;
-  onResetDemo: () => void;
+  onShowInAppBanner: (message: string) => void;
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -30,7 +35,7 @@ export function SettingsRemindersView({
   onDeleteReminder,
   onImportState,
   onResetBlank,
-  onResetDemo,
+  onShowInAppBanner,
 }: SettingsRemindersViewProps) {
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('21:30');
@@ -38,9 +43,9 @@ export function SettingsRemindersView({
   const [selectedDays, setSelectedDays] = useState<string[]>(WEEKDAYS);
   const [notifStatus, setNotifStatus] = useState<string>(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
-      return 'In-app reminders active (browser notifications unavailable here).';
+      return 'In-app reminders active (OS push unavailable in this browser).';
     }
-    return `Browser notification permission: ${Notification.permission}`;
+    return `Notification permission: ${Notification.permission}`;
   });
   const [confirmClear, setConfirmClear] = useState(false);
   const [privacyNotice, setPrivacyNotice] = useState<string | null>(null);
@@ -66,20 +71,34 @@ export function SettingsRemindersView({
   };
 
   const handleRequestNotifications = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      setNotifStatus('Browser notifications are not supported in this browser; in-app banners remain active.');
+    const result = await requestNotificationPermission();
+    if (result === 'unsupported') {
+      setNotifStatus(
+        'OS notifications are unsupported here; in-app reminder banners remain active.'
+      );
       return;
     }
-    try {
-      const result = await Notification.requestPermission();
-      setNotifStatus(`Browser notification permission: ${result}`);
-      if (result === 'granted') {
-        new Notification('Stayhard Check-In Ready', {
-          body: 'Private local reminders are active on this device.',
-        });
-      }
-    } catch {
-      setNotifStatus('In-app reminders remain active while this tab is open.');
+    setNotifStatus(`Notification permission: ${result}`);
+    if (result === 'granted') {
+      await sendLocalNotification(
+        'Stayhard Notifications Active',
+        'Daily check-in and boundary reminders are ready on this device.'
+      );
+    }
+  };
+
+  const handleTestNotification = async () => {
+    onShowInAppBanner('Test Reminder: Stay focused on your daily discipline.');
+    const outcome = await sendLocalNotification(
+      'Stayhard Check-In',
+      'Time for your quick daily check-in. Protect your streak today.'
+    );
+    if (outcome === 'blocked') {
+      setNotifStatus(
+        'In-app banner shown. Tap "Enable Alerts" to also allow OS lock-screen notifications.'
+      );
+    } else {
+      setNotifStatus('Test notification delivered via device notification system.');
     }
   };
 
@@ -93,7 +112,7 @@ export function SettingsRemindersView({
     a.download = `stayhard-private-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setPrivacyNotice('Encrypted-free local JSON backup exported.');
+    setPrivacyNotice('Local JSON backup exported.');
   };
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -125,14 +144,24 @@ export function SettingsRemindersView({
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">{notifStatus}</p>
           </div>
-          <button
-            type="button"
-            onClick={handleRequestNotifications}
-            className="min-h-[38px] px-3.5 rounded-lg bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-1.5 whitespace-nowrap self-start"
-          >
-            <Bell className="w-3.5 h-3.5 text-violet-300" />
-            <span>Enable Alerts</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleRequestNotifications}
+              className="min-h-[38px] px-3 rounded-lg bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Bell className="w-3.5 h-3.5 text-violet-300" />
+              <span>Enable Alerts</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleTestNotification}
+              className="min-h-[38px] px-3 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/35 text-xs font-medium text-violet-200 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>Test Alert</span>
+            </button>
+          </div>
         </div>
 
         {/* Active Reminders List */}
@@ -147,7 +176,8 @@ export function SettingsRemindersView({
                   {rem.title}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5 font-mono tabular-nums">
-                  {rem.time} · {rem.days.length === 7 ? 'Every day' : rem.days.join(', ')}
+                  {rem.time} ·{' '}
+                  {rem.days.length === 7 ? 'Every day' : rem.days.join(', ')}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -263,108 +293,112 @@ export function SettingsRemindersView({
         </form>
       </section>
 
-      {/* Right: Local Privacy Vault */}
-      <section className="lg:col-span-5 rounded-2xl bg-[#11141A] border border-white/[0.08] p-6 space-y-5">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 shrink-0">
-            <Lock className="w-4 h-4" />
-          </div>
+      {/* Right: Mobile App Install + Local Privacy Vault */}
+      <div className="lg:col-span-5 space-y-6">
+        <section className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-6 space-y-4">
           <div>
             <h2 className="font-display text-base font-semibold text-white">
-              Local-First Privacy Vault
+              Download &amp; Install on Phone
             </h2>
             <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Everything you log—streaks, triggers, journal reflections, and relapse
-              plans—lives strictly in your browser&apos;s local storage on this device.
-              Zero accounts, zero analytics tracking, zero social feeds.
+              Install Stayhard directly onto your Android or iPhone home screen from
+              your deployed URL—runs full-screen offline with your data stored on your
+              device.
             </p>
           </div>
-        </div>
+          <PWAInstallButton variant="card" />
+        </section>
 
-        <div className="space-y-3 pt-2">
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-sm font-medium text-slate-100 flex items-center justify-between"
-          >
-            <span>Export Private Backup (JSON)</span>
-            <Download className="w-4 h-4 text-emerald-400" />
-          </button>
+        <section className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-6 space-y-5">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 shrink-0">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-display text-base font-semibold text-white">
+                Local-First Privacy Vault
+              </h2>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Everything you log—streaks, triggers, journal reflections, and relapse
+                plans—lives strictly in your browser&apos;s local storage on this
+                device. Zero accounts, zero analytics tracking, zero social feeds.
+              </p>
+            </div>
+          </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            onChange={handleImportFile}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-sm font-medium text-slate-100 flex items-center justify-between"
-          >
-            <span>Restore from JSON Backup</span>
-            <Upload className="w-4 h-4 text-violet-300" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onResetDemo();
-              setPrivacyNotice('Sample 14-day recovery data loaded.');
-            }}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-sm font-medium text-slate-300 flex items-center justify-between"
-          >
-            <span>Load Sample Recovery Journey</span>
-            <RotateCcw className="w-4 h-4 text-slate-400" />
-          </button>
-        </div>
-
-        <div className="pt-4 border-t border-white/[0.08]">
-          {!confirmClear ? (
+          <div className="space-y-3 pt-2">
             <button
               type="button"
-              onClick={() => setConfirmClear(true)}
-              className="w-full min-h-[44px] px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-200 text-sm font-medium transition-colors"
+              onClick={handleExportJson}
+              className="w-full min-h-[44px] px-4 rounded-xl bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-sm font-medium text-slate-100 flex items-center justify-between"
             >
-              Start Fresh (Erase All Local Data)
+              <span>Export Private Backup (JSON)</span>
+              <Download className="w-4 h-4 text-emerald-400" />
             </button>
-          ) : (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-3">
-              <p className="text-xs text-rose-100">
-                This will erase all logs, streaks, and journal entries stored on this
-                device. Export a backup first if needed.
-              </p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(false)}
-                  className="flex-1 min-h-[38px] rounded-lg bg-[#161A22] text-xs font-medium text-slate-200"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onResetBlank();
-                    setConfirmClear(false);
-                    setPrivacyNotice('All local data cleared. Starting fresh today.');
-                  }}
-                  className="flex-1 min-h-[38px] rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white"
-                >
-                  Confirm Erase
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
 
-        {privacyNotice && (
-          <p role="status" className="text-xs text-emerald-400">
-            {privacyNotice}
-          </p>
-        )}
-      </section>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              onChange={handleImportFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full min-h-[44px] px-4 rounded-xl bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-sm font-medium text-slate-100 flex items-center justify-between"
+            >
+              <span>Restore from JSON Backup</span>
+              <Upload className="w-4 h-4 text-violet-300" />
+            </button>
+          </div>
+
+          <div className="pt-4 border-t border-white/[0.08]">
+            {!confirmClear ? (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="w-full min-h-[44px] px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-200 text-sm font-medium transition-colors"
+              >
+                Start Fresh (Erase All Local Data)
+              </button>
+            ) : (
+              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-3">
+                <p className="text-xs text-rose-100">
+                  This will erase all logs, streaks, and journal entries stored on this
+                  device. Export a backup first if needed.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="flex-1 min-h-[38px] rounded-lg bg-[#161A22] text-xs font-medium text-slate-200"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onResetBlank();
+                      setConfirmClear(false);
+                      setPrivacyNotice('All local data cleared. Starting fresh today.');
+                    }}
+                    className="flex-1 min-h-[38px] rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white"
+                  >
+                    Confirm Erase
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {privacyNotice && (
+            <p role="status" className="text-xs text-emerald-400">
+              {privacyNotice}
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

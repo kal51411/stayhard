@@ -118,3 +118,20 @@ test('getDailyTrendData returns exact requested window length and formatTimerSec
   assert.equal(formatTimerSeconds(65), '01:05');
   assert.equal(formatTimerSeconds(0), '00:00');
 });
+
+test('first-time blank state starts at zero and increments on Day 1 check-in', () => {
+  const todayKey = '2026-11-24';
+  const blank = createBlankState(todayKey);
+  const initialMetrics = calculateStreaks(blank, todayKey);
+  assert.equal(initialMetrics.currentStreak, 0);
+  assert.equal(initialMetrics.longestStreak, 0);
+  assert.equal(initialMetrics.totalCleanDays, 0);
+  assert.equal(initialMetrics.cleanRatePercent, 0);
+
+  const afterDayOne = recordDayStatus(blank, todayKey, { status: 'clean', mood: 5 });
+  const nextMetrics = calculateStreaks(afterDayOne, todayKey);
+  assert.equal(nextMetrics.currentStreak, 1);
+  assert.equal(nextMetrics.longestStreak, 1);
+  assert.equal(nextMetrics.totalCleanDays, 1);
+  assert.equal(nextMetrics.cleanRatePercent, 100);
+});

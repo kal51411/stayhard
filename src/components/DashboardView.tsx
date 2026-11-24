@@ -93,7 +93,8 @@ export function DashboardView({
                 <p className="text-sm text-slate-400">
                   Longest streak:{' '}
                   <span className="font-mono tabular-nums text-slate-200">
-                    {metrics.longestStreak} days
+                    {metrics.longestStreak}{' '}
+                    {metrics.longestStreak === 1 ? 'day' : 'days'}
                   </span>
                 </p>
               </div>
@@ -108,7 +109,11 @@ export function DashboardView({
                 className="col-span-2 sm:col-span-1 min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Mark Today Clean</span>
+                <span>
+                  {metrics.totalLoggedDays === 0
+                    ? 'Start Day 1 Clean'
+                    : 'Mark Today Clean'}
+                </span>
               </button>
             ) : (
               <button
@@ -205,7 +210,8 @@ export function DashboardView({
             <Flame className="w-4 h-4 text-emerald-400" />
           </div>
           <p className="font-display text-2xl font-bold text-white tabular-nums">
-            {metrics.currentStreak} days
+            {metrics.currentStreak}{' '}
+            {metrics.currentStreak === 1 ? 'day' : 'days'}
           </p>
           <p className="text-xs text-slate-400 mt-1">Consecutive clean days</p>
         </div>
@@ -216,7 +222,8 @@ export function DashboardView({
             <Trophy className="w-4 h-4 text-violet-400" />
           </div>
           <p className="font-display text-2xl font-bold text-white tabular-nums">
-            {metrics.longestStreak} days
+            {metrics.longestStreak}{' '}
+            {metrics.longestStreak === 1 ? 'day' : 'days'}
           </p>
           <p className="text-xs text-slate-400 mt-1">Personal best record</p>
         </div>
