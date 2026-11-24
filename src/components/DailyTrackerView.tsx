@@ -23,6 +23,7 @@ import {
   getPastDateKeys,
   toLocalDateKey,
 } from '../utils/recoveryEngine';
+import { getChallengeVisual } from '../utils/visualAssets';
 
 interface DailyTrackerViewProps {
   state: RecoveryState;
@@ -138,13 +139,13 @@ export function DailyTrackerView({
 
   return (
     <div className="view-enter space-y-6">
-      {/* Horizontal Date Scroller */}
-      <section className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-4 lg:p-5">
+      {/* Horizontal Date Scroller in Iris Violet Card */}
+      <section className="rounded-[28px] bg-[#776BBC] text-white p-5">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-display text-sm font-semibold text-slate-200">
+          <h2 className="font-display text-base font-semibold text-white">
             Select Date
           </h2>
-          <span className="text-xs text-slate-400">
+          <span className="px-3.5 py-1 rounded-full bg-black text-white text-xs font-medium">
             {selectedDate === todayKey ? 'Today' : formatShortDate(selectedDate)}
           </span>
         </div>
@@ -160,30 +161,25 @@ export function DailyTrackerView({
                 key={dk}
                 type="button"
                 onClick={() => setSelectedDate(dk)}
-                className={`min-w-[54px] min-h-[58px] px-2.5 py-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-colors shrink-0 ${
+                className={`min-w-[56px] min-h-[60px] px-2.5 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-colors shrink-0 ${
                   isSelected
-                    ? 'bg-emerald-600/20 border-emerald-400 text-white'
-                    : 'bg-[#161A22] border-white/[0.06] text-slate-400 hover:text-slate-200'
+                    ? 'bg-black text-white shadow-md'
+                    : 'bg-white/20 text-white hover:bg-white/30'
                 }`}
               >
-                <span className="text-[11px] leading-none">
+                <span className="text-[11px] leading-none opacity-90">
                   {isToday ? 'Today' : formatWeekdayShort(dk)}
                 </span>
-                <span className="font-mono text-sm font-semibold tabular-nums">
+                <span className="font-mono text-sm font-bold tabular-nums">
                   {dk.slice(8)}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    !log
-                      ? 'bg-slate-700'
-                      : log.status === 'relapse'
-                        ? 'bg-amber-400'
-                        : log.status === 'resisted'
-                          ? 'bg-violet-400'
-                          : 'bg-emerald-400'
-                  }`}
-                />
+                <span className="text-[10px] leading-none opacity-85">
+                  {!log
+                    ? '—'
+                    : log.status === 'relapse'
+                      ? 'Reset'
+                      : 'Done'}
+                </span>
               </button>
             );
           })}
@@ -192,10 +188,10 @@ export function DailyTrackerView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Daily Status & Check-in Form */}
-        <section className="lg:col-span-7 rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
-          <div className="flex items-center justify-between gap-4 mb-5">
+        <section className="lg:col-span-7 rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
+          <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
             <div>
-              <h2 className="font-display text-base font-semibold text-white">
+              <h2 className="font-display text-lg font-semibold text-white">
                 Personal Check-In · {formatShortDate(selectedDate)}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -205,9 +201,9 @@ export function DailyTrackerView({
             <button
               type="button"
               onClick={onOpenRelapseModal}
-              className="min-h-[36px] px-3 rounded-lg bg-[#161A22] hover:bg-white/[0.06] border border-white/[0.08] text-xs text-slate-300 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="min-h-[38px] px-4 rounded-full bg-[#EE8408] hover:bg-[#f5921d] text-black text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <HeartHandshake className="w-3.5 h-3.5 text-violet-300" />
+              <HeartHandshake className="w-3.5 h-3.5" />
               <span>Compassionate Reset</span>
             </button>
           </div>
@@ -228,19 +224,19 @@ export function DailyTrackerView({
                   const active = status === opt.id;
                   const activeStyle =
                     opt.id === 'clean'
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                      ? 'bg-[#776BBC] text-white border-[#9B8FE0]'
                       : opt.id === 'resisted'
-                        ? 'bg-violet-500/20 border-violet-400 text-violet-200'
-                        : 'bg-amber-500/15 border-amber-400 text-amber-200';
+                        ? 'bg-white text-black border-white font-semibold'
+                        : 'bg-[#EE8408] text-black border-[#EE8408] font-semibold';
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setStatus(opt.id)}
-                      className={`min-h-[44px] px-3 rounded-xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[44px] px-3 rounded-2xl border text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
                         active
                           ? activeStyle
-                          : 'bg-[#161A22] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                          : 'bg-[#221F30] border-white/[0.08] text-slate-300 hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -259,11 +255,11 @@ export function DailyTrackerView({
               ].map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl bg-[#0C0F14] border border-white/[0.06] p-3.5"
+                  className="rounded-2xl bg-[#12101B] border border-white/[0.06] p-3.5"
                 >
                   <div className="flex items-center justify-between text-xs mb-2.5">
-                    <span className="text-slate-300 font-medium">{metric.label}</span>
-                    <span className="font-mono tabular-nums text-emerald-400">
+                    <span className="text-slate-200 font-medium">{metric.label}</span>
+                    <span className="font-mono tabular-nums text-[#A297E8] font-semibold">
                       {metric.value}/5
                     </span>
                   </div>
@@ -274,10 +270,10 @@ export function DailyTrackerView({
                         type="button"
                         onClick={() => metric.setter(n)}
                         aria-label={`${metric.label} ${n} out of 5`}
-                        className={`min-h-[36px] rounded-lg text-xs font-mono font-medium transition-colors ${
+                        className={`min-h-[36px] rounded-xl text-xs font-mono font-semibold transition-colors ${
                           metric.value >= n
-                            ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-500/40'
-                            : 'bg-[#161A22] text-slate-500 border border-white/[0.05]'
+                            ? 'bg-[#776BBC] text-white'
+                            : 'bg-[#221F30] text-slate-400'
                         }`}
                       >
                         {n}
@@ -301,17 +297,17 @@ export function DailyTrackerView({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="How are you feeling today? What helped or challenged your discipline?"
-                className="w-full rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                className="w-full rounded-2xl bg-[#12101B] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#776BBC]"
               />
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-emerald-400" role="status">
+              <span className="text-xs text-[#A297E8]" role="status">
                 {savedNotice ? 'Check-in saved locally.' : ''}
               </span>
               <button
                 type="submit"
-                className="min-h-[44px] px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-6 rounded-full bg-white text-black hover:bg-slate-100 text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 Save Check-In
               </button>
@@ -340,7 +336,7 @@ export function DailyTrackerView({
                     id="quick-urge-trigger"
                     value={urgeTrigger}
                     onChange={(e) => setUrgeTrigger(e.target.value as TriggerType)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-slate-100 focus:outline-none focus:border-violet-400"
+                    className="w-full min-h-[42px] rounded-2xl bg-[#12101B] border border-white/[0.1] px-3 text-sm text-white focus:outline-none focus:border-[#EE8408]"
                   >
                     {ALL_TRIGGERS.map((t) => (
                       <option key={t} value={t}>
@@ -361,7 +357,7 @@ export function DailyTrackerView({
                     id="quick-urge-time"
                     value={urgeTime}
                     onChange={(e) => setUrgeTime(e.target.value as TimeOfDay)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-slate-100 focus:outline-none focus:border-violet-400"
+                    className="w-full min-h-[42px] rounded-2xl bg-[#12101B] border border-white/[0.1] px-3 text-sm text-white focus:outline-none focus:border-[#EE8408]"
                   >
                     {ALL_TIMES_OF_DAY.map((t) => (
                       <option key={t} value={t}>
@@ -382,7 +378,7 @@ export function DailyTrackerView({
                     id="quick-urge-outcome"
                     value={urgeOutcome}
                     onChange={(e) => setUrgeOutcome(e.target.value as UrgeOutcome)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-slate-100 focus:outline-none focus:border-violet-400"
+                    className="w-full min-h-[42px] rounded-2xl bg-[#12101B] border border-white/[0.1] px-3 text-sm text-white focus:outline-none focus:border-[#EE8408]"
                   >
                     <option value="resisted">Resisted</option>
                     <option value="redirected">Redirected to Habit</option>
@@ -395,7 +391,7 @@ export function DailyTrackerView({
                 <div>
                   <div className="flex justify-between text-xs text-slate-400 mb-1.5">
                     <label htmlFor="quick-urge-intensity">Intensity</label>
-                    <span className="font-mono tabular-nums text-violet-300">
+                    <span className="font-mono tabular-nums text-[#EE8408]">
                       {urgeIntensity}/10
                     </span>
                   </div>
@@ -406,7 +402,7 @@ export function DailyTrackerView({
                     max={10}
                     value={urgeIntensity}
                     onChange={(e) => setUrgeIntensity(Number(e.target.value))}
-                    className="w-full accent-violet-500 h-2 bg-[#161A22] rounded-lg cursor-pointer"
+                    className="w-full accent-[#EE8408] h-2 bg-[#221F30] rounded-lg cursor-pointer"
                   />
                 </div>
                 <div>
@@ -422,18 +418,18 @@ export function DailyTrackerView({
                     value={urgeAction}
                     onChange={(e) => setUrgeAction(e.target.value)}
                     placeholder="e.g., 10 min walk, cold splash"
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
+                    className="w-full min-h-[42px] rounded-2xl bg-[#12101B] border border-white/[0.1] px-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#EE8408]"
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs text-violet-300" role="status">
+                <span className="text-xs text-[#EE8408]" role="status">
                   {urgeSaved ? 'Urge logged to timeline.' : ''}
                 </span>
                 <button
                   type="submit"
-                  className="min-h-[42px] px-4 rounded-xl bg-violet-600/25 hover:bg-violet-600/35 border border-violet-500/40 text-violet-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                  className="min-h-[42px] px-5 rounded-full bg-[#EE8408] hover:bg-[#f5921d] text-black text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                   Log Urge Event
                 </button>
@@ -445,21 +441,19 @@ export function DailyTrackerView({
                 {urgesOnSelectedDate.map((u) => (
                   <div
                     key={u.id}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#0C0F14] border border-white/[0.06] flex items-center justify-between text-xs gap-2"
+                    className="px-3.5 py-2.5 rounded-2xl bg-[#12101B] border border-white/[0.06] flex items-center justify-between text-xs gap-2"
                   >
                     <div className="min-w-0">
-                      <span className="text-slate-200 font-medium">{u.trigger}</span>
-                      <span className="text-slate-500">
+                      <span className="text-white font-medium">{u.trigger}</span>
+                      <span className="text-slate-400">
                         {' '}
                         · {u.timeOfDay} · {u.intensity}/10
                         {u.actionTaken ? ` · ${u.actionTaken}` : ''}
                       </span>
                     </div>
                     <span
-                      className={`shrink-0 font-medium ${
-                        u.outcome === 'slipped'
-                          ? 'text-amber-300'
-                          : 'text-emerald-400'
+                      className={`shrink-0 font-semibold ${
+                        u.outcome === 'slipped' ? 'text-[#EE8408]' : 'text-[#A297E8]'
                       }`}
                     >
                       {u.outcome === 'slipped' ? 'Slipped' : 'Overcome'}
@@ -471,21 +465,21 @@ export function DailyTrackerView({
           </div>
         </section>
 
-        {/* Right: Daily Discipline Challenges */}
-        <section className="lg:col-span-5 rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
+        {/* Right: Daily Discipline Challenges in Violet Card */}
+        <section className="lg:col-span-5 rounded-[28px] bg-[#776BBC] text-white p-6">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-white">
+              <h2 className="font-display text-lg font-semibold text-white">
                 Daily Challenges
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-white/85 mt-0.5">
                 Build positive momentum for {formatShortDate(selectedDate)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowNewChallenge((v) => !v)}
-              className="min-h-[38px] px-3 rounded-lg bg-[#161A22] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-200 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="min-h-[38px] px-4 rounded-full bg-black text-white text-xs font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:bg-neutral-900"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Habit</span>
@@ -495,12 +489,12 @@ export function DailyTrackerView({
           {showNewChallenge && (
             <form
               onSubmit={handleCreateChallenge}
-              className="mb-5 p-4 rounded-xl bg-[#0C0F14] border border-white/[0.08] space-y-3"
+              className="mb-5 p-4 rounded-2xl bg-black/30 border border-white/20 space-y-3"
             >
               <div>
                 <label
                   htmlFor="new-challenge-title"
-                  className="block text-xs text-slate-300 mb-1"
+                  className="block text-xs text-white/90 mb-1"
                 >
                   Challenge Title
                 </label>
@@ -510,14 +504,14 @@ export function DailyTrackerView({
                   value={newChallengeTitle}
                   onChange={(e) => setNewChallengeTitle(e.target.value)}
                   placeholder="e.g., Cold shower or 30-min run"
-                  className="w-full min-h-[40px] rounded-lg bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  className="w-full min-h-[40px] rounded-xl bg-black/50 border border-white/20 px-3 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label
                     htmlFor="new-challenge-cat"
-                    className="block text-xs text-slate-300 mb-1"
+                    className="block text-xs text-white/90 mb-1"
                   >
                     Category
                   </label>
@@ -527,7 +521,7 @@ export function DailyTrackerView({
                     onChange={(e) =>
                       setNewChallengeCat(e.target.value as ChallengeItem['category'])
                     }
-                    className="w-full min-h-[40px] rounded-lg bg-[#090B0E] border border-white/[0.1] px-2.5 text-sm text-white"
+                    className="w-full min-h-[40px] rounded-xl bg-black/50 border border-white/20 px-2.5 text-sm text-white"
                   >
                     <option value="Body">Body</option>
                     <option value="Mind">Mind</option>
@@ -538,7 +532,7 @@ export function DailyTrackerView({
                 <div>
                   <label
                     htmlFor="new-challenge-detail"
-                    className="block text-xs text-slate-300 mb-1"
+                    className="block text-xs text-white/90 mb-1"
                   >
                     Target Note
                   </label>
@@ -548,7 +542,7 @@ export function DailyTrackerView({
                     value={newChallengeDetail}
                     onChange={(e) => setNewChallengeDetail(e.target.value)}
                     placeholder="e.g., Before 9 AM"
-                    className="w-full min-h-[40px] rounded-lg bg-[#090B0E] border border-white/[0.1] px-2.5 text-sm text-white"
+                    className="w-full min-h-[40px] rounded-xl bg-black/50 border border-white/20 px-2.5 text-sm text-white placeholder:text-white/50"
                   />
                 </div>
               </div>
@@ -556,13 +550,13 @@ export function DailyTrackerView({
                 <button
                   type="button"
                   onClick={() => setShowNewChallenge(false)}
-                  className="min-h-[36px] px-3 rounded-lg text-xs text-slate-400 hover:text-white"
+                  className="min-h-[36px] px-3 rounded-full text-xs text-white/80 hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[36px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
+                  className="min-h-[36px] px-4 rounded-full bg-white text-black text-xs font-semibold"
                 >
                   Save Challenge
                 </button>
@@ -570,36 +564,43 @@ export function DailyTrackerView({
             </form>
           )}
 
-          <div className="divide-y divide-white/[0.06]">
+          <div className="space-y-2.5">
             {state.challenges.map((ch) => {
               const done = completedIds.includes(ch.id);
+              const thumb = getChallengeVisual(ch);
               return (
                 <div
                   key={ch.id}
-                  className="py-3 flex items-center justify-between gap-2"
+                  className="rounded-2xl bg-white/18 p-2.5 flex items-center justify-between gap-2"
                 >
                   <button
                     type="button"
                     onClick={() => onToggleChallenge(selectedDate, ch.id)}
-                    className="flex-1 min-h-[48px] flex items-center gap-3 text-left rounded-lg hover:bg-white/[0.02] px-1.5 -mx-1.5 transition-colors"
+                    className="flex-1 min-h-[48px] flex items-center gap-3 text-left rounded-xl hover:bg-white/10 px-1.5 transition-colors"
                   >
-                    {done ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-slate-600 shrink-0" />
-                    )}
-                    <div className="min-w-0">
+                    <img
+                      src={thumb}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="w-11 h-11 rounded-xl object-cover shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
                       <p
-                        className={`text-sm font-medium ${
-                          done ? 'text-slate-400 line-through' : 'text-slate-100'
+                        className={`text-sm font-semibold truncate ${
+                          done ? 'text-white/70 line-through' : 'text-white'
                         }`}
                       >
                         {ch.title}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-white/80 truncate">
                         {ch.category} · {ch.targetDetail}
                       </p>
                     </div>
+                    {done ? (
+                      <CheckCircle2 className="w-5 h-5 text-black fill-white shrink-0" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-white/60 shrink-0" />
+                    )}
                   </button>
 
                   {ch.id.startsWith('custom-') && (
@@ -607,7 +608,7 @@ export function DailyTrackerView({
                       type="button"
                       onClick={() => onRemoveChallenge(ch.id)}
                       aria-label={`Remove challenge ${ch.title}`}
-                      className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.05]"
+                      className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full bg-black/25 text-white hover:bg-black/50"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -617,10 +618,10 @@ export function DailyTrackerView({
             })}
           </div>
 
-          <div className="mt-5 pt-4 border-t border-white/[0.07] flex items-center gap-2 text-xs text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="mt-5 pt-4 border-t border-white/20 flex items-center gap-2 text-xs text-white/90">
+            <ShieldCheck className="w-4 h-4 text-white shrink-0" />
             <span>
-              <span className="font-mono tabular-nums text-slate-200">
+              <span className="font-mono tabular-nums font-bold">
                 {completedIds.length}/{state.challenges.length}
               </span>{' '}
               habits completed on {formatShortDate(selectedDate)}

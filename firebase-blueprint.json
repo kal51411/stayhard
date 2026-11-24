@@ -1,0 +1,337 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private root profile and active 24-hour boundary plan for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "activePlanText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "activePlanDateKey": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "activePlanTriggers": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "activePlanText", "activePlanDateKey", "activePlanTriggers", "createdAt", "updatedAt"]
+    },
+    "DayLog": {
+      "title": "DayLog",
+      "description": "Daily recovery check-in status, ratings, note, and completed challenge IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["clean", "resisted", "relapse"],
+          "maxLength": 16
+        },
+        "mood": {
+          "type": "number"
+        },
+        "energy": {
+          "type": "number"
+        },
+        "focus": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "completedChallengeIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "dateKey", "status", "mood", "energy", "focus", "note", "completedChallengeIds", "createdAt", "updatedAt"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "A daily discipline habit/challenge item belonging to the user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Body", "Mind", "Sleep", "Focus"],
+          "maxLength": 16
+        },
+        "targetDetail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "title", "category", "targetDetail", "active", "createdAt", "updatedAt"]
+    },
+    "UrgeEvent": {
+      "title": "UrgeEvent",
+      "description": "Logged urge or trigger event with outcome and intensity.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "intensity": {
+          "type": "number"
+        },
+        "timeOfDay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["resisted", "redirected", "slipped"],
+          "maxLength": 20
+        },
+        "actionTaken": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "dateKey", "trigger", "intensity", "timeOfDay", "outcome", "actionTaken", "createdAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private recovery journal entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "emotion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "trigger": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "dateKey", "title", "emotion", "trigger", "body", "createdAt"]
+    },
+    "RelapseRecord": {
+      "title": "RelapseRecord",
+      "description": "Compassionate reset log and 24-hour boundary plan.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "triggers": {
+          "type": "array"
+        },
+        "timeOfDay": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "whatHappened": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "recoveryPlan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "previousStreak": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "dateKey", "triggers", "timeOfDay", "whatHappened", "recoveryPlan", "previousStreak", "createdAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Custom daily reminder configuration.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "time": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 8
+        },
+        "days": {
+          "type": "array"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["checkin", "boundary", "habit"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "title", "time", "days", "enabled", "type", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account root and active boundary plan"
+    },
+    "/users/{userId}/dayLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DayLog" },
+      "description": "User's daily recovery check-ins keyed by YYYY-MM-DD"
+    },
+    "/users/{userId}/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "User's active and custom discipline challenges"
+    },
+    "/users/{userId}/urges/{urgeId}": {
+      "schema": { "$ref": "#/entities/UrgeEvent" },
+      "description": "User's logged urge and trigger events"
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User's private recovery journal entries"
+    },
+    "/users/{userId}/relapses/{relapseId}": {
+      "schema": { "$ref": "#/entities/RelapseRecord" },
+      "description": "User's compassionate reset and 24-hour boundary plans"
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "User's custom daily reminder schedules"
+    }
+  }
+}

@@ -1,0 +1,545 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dk) {
+      return dk is string && dk.size() >= 10 && dk.size() <= 16 && dk.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'activePlanText',
+          'activePlanDateKey',
+          'activePlanTriggers',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'activePlanText',
+          'activePlanDateKey',
+          'activePlanTriggers',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.activePlanText is string
+        && data.activePlanText.size() <= 500
+        && data.activePlanDateKey is string
+        && data.activePlanDateKey.size() <= 16
+        && data.activePlanTriggers is list
+        && data.activePlanTriggers.size() <= 7
+        && (data.activePlanTriggers.size() == 0 || (
+          data.activePlanTriggers[0] is string
+          && data.activePlanTriggers[0].size() <= 40
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDayLog(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'uid',
+          'dateKey',
+          'status',
+          'mood',
+          'energy',
+          'focus',
+          'note',
+          'completedChallengeIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'dateKey',
+          'status',
+          'mood',
+          'energy',
+          'focus',
+          'note',
+          'completedChallengeIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['clean', 'resisted', 'relapse']
+        && data.mood is number
+        && data.mood >= 1
+        && data.mood <= 5
+        && data.energy is number
+        && data.energy >= 1
+        && data.energy <= 5
+        && data.focus is number
+        && data.focus >= 1
+        && data.focus <= 5
+        && data.note is string
+        && data.note.size() <= 1000
+        && data.completedChallengeIds is list
+        && data.completedChallengeIds.size() <= 50
+        && (data.completedChallengeIds.size() == 0 || (
+          data.completedChallengeIds[0] is string
+          && data.completedChallengeIds[0].size() <= 128
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChallenge(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'title',
+          'category',
+          'targetDetail',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'title',
+          'category',
+          'targetDetail',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.category is string
+        && data.category.size() <= 16
+        && data.category in ['Body', 'Mind', 'Sleep', 'Focus']
+        && data.targetDetail is string
+        && data.targetDetail.size() <= 160
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUrgeEvent(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'dateKey',
+          'trigger',
+          'intensity',
+          'timeOfDay',
+          'outcome',
+          'actionTaken',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'dateKey',
+          'trigger',
+          'intensity',
+          'timeOfDay',
+          'outcome',
+          'actionTaken',
+          'createdAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDateKey(data.dateKey)
+        && data.trigger is string
+        && data.trigger.size() >= 1
+        && data.trigger.size() <= 40
+        && data.intensity is number
+        && data.intensity >= 1
+        && data.intensity <= 10
+        && data.timeOfDay is string
+        && data.timeOfDay.size() >= 1
+        && data.timeOfDay.size() <= 20
+        && data.outcome is string
+        && data.outcome.size() <= 20
+        && data.outcome in ['resisted', 'redirected', 'slipped']
+        && data.actionTaken is string
+        && data.actionTaken.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'dateKey',
+          'title',
+          'emotion',
+          'trigger',
+          'body',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'dateKey',
+          'title',
+          'emotion',
+          'trigger',
+          'body',
+          'createdAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDateKey(data.dateKey)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.emotion is string
+        && data.emotion.size() >= 1
+        && data.emotion.size() <= 32
+        && data.trigger is string
+        && data.trigger.size() <= 40
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRelapseRecord(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'dateKey',
+          'triggers',
+          'timeOfDay',
+          'whatHappened',
+          'recoveryPlan',
+          'previousStreak',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'dateKey',
+          'triggers',
+          'timeOfDay',
+          'whatHappened',
+          'recoveryPlan',
+          'previousStreak',
+          'createdAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidDateKey(data.dateKey)
+        && data.triggers is list
+        && data.triggers.size() >= 1
+        && data.triggers.size() <= 7
+        && data.triggers[0] is string
+        && data.triggers[0].size() <= 40
+        && data.timeOfDay is string
+        && data.timeOfDay.size() >= 1
+        && data.timeOfDay.size() <= 20
+        && data.whatHappened is string
+        && data.whatHappened.size() >= 1
+        && data.whatHappened.size() <= 1000
+        && data.recoveryPlan is string
+        && data.recoveryPlan.size() >= 1
+        && data.recoveryPlan.size() <= 500
+        && data.previousStreak is number
+        && data.previousStreak >= 0
+        && data.previousStreak <= 36500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReminder(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'title',
+          'time',
+          'days',
+          'enabled',
+          'type',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'title',
+          'time',
+          'days',
+          'enabled',
+          'type',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.time is string
+        && data.time.size() >= 4
+        && data.time.size() <= 8
+        && data.time.matches('^[0-9]{2}:[0-9]{2}$')
+        && data.days is list
+        && data.days.size() >= 1
+        && data.days.size() <= 7
+        && data.days[0] is string
+        && data.days[0].size() <= 8
+        && data.enabled is bool
+        && data.type is string
+        && data.type.size() <= 20
+        && data.type in ['checkin', 'boundary', 'habit']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Match Blocks
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'activePlanText',
+            'activePlanDateKey',
+            'activePlanTriggers',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // Subcollection: dayLogs/{dateKey}
+      match /dayLogs/{dateKey} {
+        allow get: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidDayLog(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && isValidDayLog(incoming(), userId, dateKey)
+          && incoming().uid == existing().uid
+          && incoming().dateKey == existing().dateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'mood',
+              'energy',
+              'focus',
+              'note',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'completedChallengeIds',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'note',
+              'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+
+      // Subcollection: challenges/{challengeId}
+      match /challenges/{challengeId} {
+        allow get: if isValidId(userId)
+          && isValidId(challengeId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(challengeId)
+          && isVerifiedOwner(userId)
+          && isValidChallenge(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isValidId(userId)
+          && isValidId(challengeId)
+          && isVerifiedOwner(userId)
+          && isValidChallenge(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'targetDetail', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId)
+          && isValidId(challengeId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+
+      // Subcollection: urges/{urgeId}
+      match /urges/{urgeId} {
+        allow get: if isValidId(userId)
+          && isValidId(urgeId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(urgeId)
+          && isVerifiedOwner(userId)
+          && isValidUrgeEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && userProfileExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId)
+          && isValidId(urgeId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+
+      // Subcollection: journalEntries/{entryId}
+      match /journalEntries/{entryId} {
+        allow get: if isValidId(userId)
+          && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && userProfileExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId)
+          && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+
+      // Subcollection: relapses/{relapseId}
+      match /relapses/{relapseId} {
+        allow get: if isValidId(userId)
+          && isValidId(relapseId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(relapseId)
+          && isVerifiedOwner(userId)
+          && isValidRelapseRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && userProfileExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId)
+          && isValidId(relapseId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+
+      // Subcollection: reminders/{reminderId}
+      match /reminders/{reminderId} {
+        allow get: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+        allow list: if isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+        allow update: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'time', 'days', 'type', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && userProfileExists(userId);
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ export function PWAInstallButton({ variant = 'compact' }: PWAInstallButtonProps)
         <button
           type="button"
           onClick={handleAction}
-          className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-200 text-xs font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+          className="w-full min-h-[42px] px-3.5 py-2 rounded-full bg-[#776BBC]/25 hover:bg-[#776BBC]/40 border border-[#776BBC]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
         >
           <Download className="w-3.5 h-3.5 shrink-0" />
           <span>Install Mobile App</span>
@@ -38,7 +38,7 @@ export function PWAInstallButton({ variant = 'compact' }: PWAInstallButtonProps)
         <button
           type="button"
           onClick={handleAction}
-          className="w-full min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium flex items-center justify-between transition-colors"
+          className="w-full min-h-[44px] px-5 rounded-full bg-black hover:bg-neutral-900 text-white text-sm font-semibold flex items-center justify-between transition-colors"
         >
           <span>Install Stayhard on Phone / Desktop</span>
           <Smartphone className="w-4 h-4 shrink-0" />

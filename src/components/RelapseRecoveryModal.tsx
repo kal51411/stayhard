@@ -75,10 +75,10 @@ export function RelapseRecoveryModal({
       aria-labelledby="relapse-modal-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
     >
-      <div className="w-full sm:max-w-xl bg-[#11141A] border border-white/[0.1] rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full sm:max-w-xl bg-[#191724] border border-white/[0.12] rounded-t-3xl sm:rounded-[28px] max-h-[90vh] overflow-y-auto">
         <div className="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/15 flex items-center justify-center text-violet-300 shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#776BBC] flex items-center justify-center text-white shrink-0">
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div>
@@ -97,7 +97,7 @@ export function RelapseRecoveryModal({
             type="button"
             onClick={onClose}
             aria-label="Close relapse recovery dialog"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06]"
+            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -110,7 +110,7 @@ export function RelapseRecoveryModal({
           </p>
 
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2.5">
+            <label className="block text-sm font-medium text-white mb-2.5">
               1. Which triggers were active?
             </label>
             <div className="flex flex-wrap gap-2">
@@ -121,10 +121,10 @@ export function RelapseRecoveryModal({
                     key={trigger}
                     type="button"
                     onClick={() => toggleTrigger(trigger)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-violet-500/20 border-violet-400/50 text-violet-100'
-                        : 'bg-[#161A22] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#EE8408] text-black'
+                        : 'bg-[#111018] border border-white/[0.08] text-slate-300 hover:text-white'
                     }`}
                   >
                     {trigger}
@@ -135,7 +135,7 @@ export function RelapseRecoveryModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2.5">
+            <label className="block text-sm font-medium text-white mb-2.5">
               2. Time of day
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -146,10 +146,10 @@ export function RelapseRecoveryModal({
                     key={tod}
                     type="button"
                     onClick={() => setTimeOfDay(tod)}
-                    className={`min-h-[40px] px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+                    className={`min-h-[40px] px-3 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
-                        : 'bg-[#161A22] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#776BBC] text-white'
+                        : 'bg-[#111018] border border-white/[0.08] text-slate-300 hover:text-white'
                     }`}
                   >
                     {tod}
@@ -162,7 +162,7 @@ export function RelapseRecoveryModal({
           <div>
             <label
               htmlFor="relapse-what-happened"
-              className="block text-sm font-medium text-slate-200 mb-2"
+              className="block text-sm font-medium text-white mb-2"
             >
               3. What happened right before?
             </label>
@@ -172,14 +172,14 @@ export function RelapseRecoveryModal({
               value={whatHappened}
               onChange={(e) => setWhatHappened(e.target.value)}
               placeholder="e.g., Came home exhausted, scrolled in bed without a plan..."
-              className="w-full rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-violet-400"
+              className="w-full rounded-2xl bg-[#111018] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#776BBC]"
             />
           </div>
 
           <div>
             <label
               htmlFor="relapse-recovery-plan"
-              className="block text-sm font-medium text-slate-200 mb-2"
+              className="block text-sm font-medium text-white mb-2"
             >
               4. One concrete recovery plan for the next 24 hours
             </label>
@@ -189,7 +189,7 @@ export function RelapseRecoveryModal({
                   key={tpl}
                   type="button"
                   onClick={() => setRecoveryPlan(tpl)}
-                  className="text-left text-xs px-2.5 py-1.5 rounded-lg bg-[#161A22] hover:bg-white/[0.08] text-slate-300 border border-white/[0.06] transition-colors"
+                  className="text-left text-xs px-3 py-1.5 rounded-full bg-[#111018] hover:bg-white/[0.08] text-slate-200 border border-white/[0.06] transition-colors"
                 >
                   + {tpl}
                 </button>
@@ -201,12 +201,12 @@ export function RelapseRecoveryModal({
               value={recoveryPlan}
               onChange={(e) => setRecoveryPlan(e.target.value)}
               placeholder="Write your next-step boundary..."
-              className="w-full rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+              className="w-full rounded-2xl bg-[#111018] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#776BBC]"
             />
           </div>
 
           {errorMsg && (
-            <p role="alert" className="text-xs text-amber-300">
+            <p role="alert" className="text-xs text-[#EE8408]">
               {errorMsg}
             </p>
           )}
@@ -215,15 +215,15 @@ export function RelapseRecoveryModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-5 rounded-xl bg-[#161A22] hover:bg-white/[0.08] text-slate-300 text-sm font-medium transition-colors"
+              className="min-h-[44px] px-5 rounded-full bg-[#111018] hover:bg-white/[0.08] text-slate-300 text-sm font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
+              className="min-h-[44px] px-6 rounded-full bg-white hover:bg-slate-100 text-black text-sm font-semibold transition-colors"
             >
-              Save Plan & Restart Today
+              Save Plan &amp; Restart Today
             </button>
           </div>
         </form>

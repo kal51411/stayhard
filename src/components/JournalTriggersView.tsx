@@ -118,14 +118,14 @@ export function JournalTriggersView({
     <div className="view-enter space-y-6">
       {/* Sub-navigation segmented bar */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#11141A] border border-white/[0.08]">
+        <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#191724] border border-white/[0.08]">
           <button
             type="button"
             onClick={() => setActiveSubTab('journal')}
-            className={`min-h-[40px] px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-4 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
               activeSubTab === 'journal'
-                ? 'bg-emerald-600/20 text-emerald-200 border border-emerald-500/35'
-                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                ? 'bg-[#776BBC] text-white'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -134,10 +134,10 @@ export function JournalTriggersView({
           <button
             type="button"
             onClick={() => setActiveSubTab('triggers')}
-            className={`min-h-[40px] px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-4 rounded-full text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap ${
               activeSubTab === 'triggers'
-                ? 'bg-violet-600/20 text-violet-200 border border-violet-500/35'
-                : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                ? 'bg-[#EE8408] text-black'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             <Flame className="w-4 h-4" />
@@ -152,12 +152,12 @@ export function JournalTriggersView({
 
       {activeSubTab === 'journal' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* New Reflection Form */}
-          <section className="lg:col-span-5 rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
-            <h2 className="font-display text-base font-semibold text-white mb-1">
+          {/* New Reflection Form in Iris Violet */}
+          <section className="lg:col-span-5 rounded-[28px] bg-[#776BBC] text-white p-6">
+            <h2 className="font-display text-lg font-semibold text-white mb-1">
               New Journal Entry
             </h2>
-            <p className="text-xs text-slate-400 mb-5">
+            <p className="text-xs text-white/85 mb-5">
               Record thoughts, emotions, and the real needs behind urges.
             </p>
 
@@ -165,7 +165,7 @@ export function JournalTriggersView({
               <div>
                 <label
                   htmlFor="journal-title"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-semibold text-white mb-1.5"
                 >
                   Title
                 </label>
@@ -175,7 +175,7 @@ export function JournalTriggersView({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., Evening urge after stressful meeting"
-                  className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                  className="w-full min-h-[42px] rounded-2xl bg-black/30 border border-white/25 px-3.5 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -183,7 +183,7 @@ export function JournalTriggersView({
                 <div>
                   <label
                     htmlFor="journal-emotion"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold text-white mb-1.5"
                   >
                     Primary Emotion
                   </label>
@@ -191,10 +191,10 @@ export function JournalTriggersView({
                     id="journal-emotion"
                     value={emotion}
                     onChange={(e) => setEmotion(e.target.value as JournalEmotion)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-white"
+                    className="w-full min-h-[42px] rounded-2xl bg-black/30 border border-white/25 px-3 text-sm text-white"
                   >
                     {ALL_EMOTIONS.map((em) => (
-                      <option key={em} value={em}>
+                      <option key={em} value={em} className="bg-[#191724]">
                         {em}
                       </option>
                     ))}
@@ -204,7 +204,7 @@ export function JournalTriggersView({
                 <div>
                   <label
                     htmlFor="journal-trigger"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold text-white mb-1.5"
                   >
                     Related Trigger
                   </label>
@@ -214,11 +214,13 @@ export function JournalTriggersView({
                     onChange={(e) =>
                       setJournalTrigger(e.target.value as TriggerType | '')
                     }
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-white"
+                    className="w-full min-h-[42px] rounded-2xl bg-black/30 border border-white/25 px-3 text-sm text-white"
                   >
-                    <option value="">None / General</option>
+                    <option value="" className="bg-[#191724]">
+                      None / General
+                    </option>
                     {ALL_TRIGGERS.map((tr) => (
-                      <option key={tr} value={tr}>
+                      <option key={tr} value={tr} className="bg-[#191724]">
                         {tr}
                       </option>
                     ))}
@@ -229,7 +231,7 @@ export function JournalTriggersView({
               <div>
                 <label
                   htmlFor="journal-body"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-semibold text-white mb-1.5"
                 >
                   Reflection
                 </label>
@@ -239,19 +241,19 @@ export function JournalTriggersView({
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                   placeholder="What is going through your mind? What are you actually seeking right now (rest, comfort, connection, distraction)?"
-                  className="w-full rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                  className="w-full rounded-2xl bg-black/30 border border-white/25 px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-white"
                 />
               </div>
 
               {journalError && (
-                <p role="alert" className="text-xs text-amber-300">
+                <p role="alert" className="text-xs font-semibold text-black bg-[#EE8408] px-3 py-1.5 rounded-xl">
                   {journalError}
                 </p>
               )}
 
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[44px] rounded-full bg-black hover:bg-neutral-900 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Save Private Entry</span>
@@ -263,14 +265,14 @@ export function JournalTriggersView({
           <section className="lg:col-span-7 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   aria-label="Search journal entries"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search reflections..."
-                  className="w-full min-h-[42px] pl-10 pr-3.5 rounded-xl bg-[#11141A] border border-white/[0.08] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+                  className="w-full min-h-[42px] pl-10 pr-3.5 rounded-full bg-[#191724] border border-white/[0.08] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#776BBC]"
                 />
               </div>
               <select
@@ -279,7 +281,7 @@ export function JournalTriggersView({
                 onChange={(e) =>
                   setEmotionFilter(e.target.value as JournalEmotion | 'All')
                 }
-                className="min-h-[42px] px-3.5 rounded-xl bg-[#11141A] border border-white/[0.08] text-sm text-slate-200"
+                className="min-h-[42px] px-4 rounded-full bg-[#191724] border border-white/[0.08] text-sm text-slate-200"
               >
                 <option value="All">All Emotions</option>
                 {ALL_EMOTIONS.map((em) => (
@@ -291,11 +293,11 @@ export function JournalTriggersView({
             </div>
 
             {filteredJournals.length === 0 ? (
-              <div className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-8 text-center">
-                <p className="text-sm text-slate-300 font-medium">
+              <div className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-8 text-center">
+                <p className="text-sm text-white font-semibold">
                   No matching journal entries
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   Write a reflection on the left or clear your search filter.
                 </p>
               </div>
@@ -304,14 +306,14 @@ export function JournalTriggersView({
                 {filteredJournals.map((entry) => (
                   <article
                     key={entry.id}
-                    className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-5"
+                    className="rounded-[24px] bg-[#191724] border border-white/[0.08] p-5"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="font-display text-base font-semibold text-white">
                           {entry.title}
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-[#A297E8] mt-1">
                           {formatShortDate(entry.dateKey)} · {entry.emotion}
                           {entry.trigger ? ` · Trigger: ${entry.trigger}` : ''}
                         </p>
@@ -320,12 +322,12 @@ export function JournalTriggersView({
                         type="button"
                         onClick={() => onDeleteJournal(entry.id)}
                         aria-label={`Delete journal entry '${entry.title}'`}
-                        className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg text-slate-500 hover:text-rose-400 hover:bg-white/[0.05] shrink-0"
+                        className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-sm text-slate-300 leading-relaxed mt-3 whitespace-pre-line">
+                    <p className="text-sm text-slate-200 leading-relaxed mt-3 whitespace-pre-line">
                       {entry.body}
                     </p>
                   </article>
@@ -336,18 +338,18 @@ export function JournalTriggersView({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Log Trigger Form */}
-          <section className="lg:col-span-5 rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
-            <h2 className="font-display text-base font-semibold text-white mb-1">
+          {/* Log Trigger Form in Tangerine Amber */}
+          <section className="lg:col-span-5 rounded-[28px] bg-[#EE8408] text-neutral-950 p-6">
+            <h2 className="font-display text-lg font-bold text-neutral-950 mb-1">
               Log Trigger Event
             </h2>
-            <p className="text-xs text-slate-400 mb-5">
+            <p className="text-xs font-medium text-neutral-900/80 mb-5">
               Identifying triggers removes their surprise factor.
             </p>
 
             <form onSubmit={handleLogTrigger} className="space-y-4">
               <div>
-                <span className="block text-xs font-medium text-slate-300 mb-2">
+                <span className="block text-xs font-bold text-neutral-950 mb-2">
                   Trigger Category
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -358,10 +360,10 @@ export function JournalTriggersView({
                         key={tr}
                         type="button"
                         onClick={() => setTriggerType(tr)}
-                        className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+                        className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-violet-600/25 border-violet-400 text-violet-100'
-                            : 'bg-[#161A22] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                            ? 'bg-black text-white'
+                            : 'bg-white/60 text-neutral-950 hover:bg-white'
                         }`}
                       >
                         {tr}
@@ -372,11 +374,9 @@ export function JournalTriggersView({
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-slate-300 mb-1.5">
+                <div className="flex justify-between text-xs font-bold text-neutral-950 mb-1.5">
                   <label htmlFor="trigger-intensity-slider">Intensity</label>
-                  <span className="font-mono tabular-nums text-violet-300">
-                    {intensity}/10
-                  </span>
+                  <span className="font-mono tabular-nums">{intensity}/10</span>
                 </div>
                 <input
                   id="trigger-intensity-slider"
@@ -385,7 +385,7 @@ export function JournalTriggersView({
                   max={10}
                   value={intensity}
                   onChange={(e) => setIntensity(Number(e.target.value))}
-                  className="w-full accent-violet-500 h-2 bg-[#161A22] rounded-lg cursor-pointer"
+                  className="w-full accent-black h-2 bg-black/20 rounded-lg cursor-pointer"
                 />
               </div>
 
@@ -393,7 +393,7 @@ export function JournalTriggersView({
                 <div>
                   <label
                     htmlFor="trigger-tod"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-bold text-neutral-950 mb-1.5"
                   >
                     Time of Day
                   </label>
@@ -401,7 +401,7 @@ export function JournalTriggersView({
                     id="trigger-tod"
                     value={timeOfDay}
                     onChange={(e) => setTimeOfDay(e.target.value as TimeOfDay)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-white"
+                    className="w-full min-h-[42px] rounded-2xl bg-white text-neutral-950 px-3 text-sm font-medium"
                   >
                     {ALL_TIMES_OF_DAY.map((t) => (
                       <option key={t} value={t}>
@@ -414,7 +414,7 @@ export function JournalTriggersView({
                 <div>
                   <label
                     htmlFor="trigger-outcome"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-bold text-neutral-950 mb-1.5"
                   >
                     Outcome
                   </label>
@@ -422,7 +422,7 @@ export function JournalTriggersView({
                     id="trigger-outcome"
                     value={outcome}
                     onChange={(e) => setOutcome(e.target.value as UrgeOutcome)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3 text-sm text-white"
+                    className="w-full min-h-[42px] rounded-2xl bg-white text-neutral-950 px-3 text-sm font-medium"
                   >
                     <option value="resisted">Resisted</option>
                     <option value="redirected">Redirected</option>
@@ -434,7 +434,7 @@ export function JournalTriggersView({
               <div>
                 <label
                   htmlFor="trigger-action-taken"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-bold text-neutral-950 mb-1.5"
                 >
                   Response / Context
                 </label>
@@ -444,19 +444,19 @@ export function JournalTriggersView({
                   value={actionTaken}
                   onChange={(e) => setActionTaken(e.target.value)}
                   placeholder="e.g., Put phone in kitchen, took a cold shower"
-                  className="w-full min-h-[42px] rounded-xl bg-[#090B0E] border border-white/[0.1] px-3.5 text-sm text-white placeholder:text-slate-500"
+                  className="w-full min-h-[42px] rounded-2xl bg-white text-neutral-950 px-3.5 text-sm placeholder:text-neutral-500"
                 />
               </div>
 
               {triggerSavedNotice && (
-                <p role="status" className="text-xs text-emerald-400">
+                <p role="status" className="text-xs font-bold text-neutral-950">
                   Trigger logged and analytics updated.
                 </p>
               )}
 
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
+                className="w-full min-h-[44px] rounded-full bg-black hover:bg-neutral-900 text-white text-sm font-semibold transition-colors"
               >
                 Log Trigger
               </button>
@@ -465,7 +465,7 @@ export function JournalTriggersView({
 
           {/* Trigger History & Summary */}
           <section className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
+            <div className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
               <h2 className="font-display text-base font-semibold text-white mb-4">
                 Trigger Pattern Summary
               </h2>
@@ -481,7 +481,7 @@ export function JournalTriggersView({
                     return (
                       <div key={item.trigger} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-200 font-medium">
+                          <span className="text-white font-medium">
                             {item.trigger}
                           </span>
                           <span className="font-mono tabular-nums text-slate-400">
@@ -489,10 +489,10 @@ export function JournalTriggersView({
                             {item.resistedCount} overcome
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#161A22] overflow-hidden">
+                        <div className="h-2.5 rounded-full bg-[#12101B] overflow-hidden">
                           <div
                             style={{ width: `${widthPct}%` }}
-                            className="h-full rounded-full bg-violet-500"
+                            className="h-full rounded-full bg-[#EE8408]"
                           />
                         </div>
                       </div>
@@ -502,7 +502,7 @@ export function JournalTriggersView({
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#11141A] border border-white/[0.08] p-6">
+            <div className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
               <h2 className="font-display text-base font-semibold text-white mb-4">
                 Recent Trigger Log
               </h2>
@@ -516,7 +516,7 @@ export function JournalTriggersView({
                       className="py-3 flex items-center justify-between gap-4 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-100">
+                        <p className="text-sm font-medium text-white">
                           {u.trigger}
                         </p>
                         <p className="text-slate-400 mt-0.5">
@@ -526,10 +526,10 @@ export function JournalTriggersView({
                         </p>
                       </div>
                       <span
-                        className={`font-medium shrink-0 ${
+                        className={`font-semibold shrink-0 ${
                           u.outcome === 'slipped'
-                            ? 'text-amber-300'
-                            : 'text-emerald-400'
+                            ? 'text-[#EE8408]'
+                            : 'text-[#A297E8]'
                         }`}
                       >
                         {u.outcome === 'slipped'
