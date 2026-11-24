@@ -1,0 +1,6 @@
+{
+  "name": "Vero — Private Recovery & Habit Companion",
+  "description": "A private, local-first recovery companion to overcome compulsive habits, manage urges with SOS tools, track triggers, journal, and build lasting self-discipline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
