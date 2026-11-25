@@ -161,9 +161,9 @@ export function SettingsRemindersView({
   };
 
   return (
-    <div className="view-enter grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left: Smart Reminders in Iris Violet */}
-      <section className="lg:col-span-7 rounded-[28px] bg-[#776BBC] text-white p-6 space-y-6">
+    <div className="view-enter space-y-5">
+      {/* Smart Reminders in Iris Violet */}
+      <section className="rounded-[28px] bg-[#776BBC] text-white p-5 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-white">
@@ -327,8 +327,8 @@ export function SettingsRemindersView({
           <h3 className="font-display text-sm font-semibold text-white">
             Add Custom Reminder
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 gap-3">
+            <div>
               <label
                 htmlFor="rem-title"
                 className="block text-xs text-white/90 mb-1"
@@ -410,9 +410,9 @@ export function SettingsRemindersView({
         </form>
       </section>
 
-      {/* Right: Cloud Account + Mobile App Install (Amber) + Privacy Vault */}
-      <div className="lg:col-span-5 space-y-6">
-        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-6 space-y-4">
+      {/* Cloud Account + Mobile App Install (Amber) + Privacy Vault */}
+      <div className="space-y-5">
+        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-5 space-y-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-full bg-[#776BBC] flex items-center justify-center text-white shrink-0">
               <Cloud className="w-4 h-4" />

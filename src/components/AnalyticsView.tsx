@@ -64,7 +64,7 @@ export function AnalyticsView({ state, metrics }: AnalyticsViewProps) {
   return (
     <div className="view-enter space-y-6">
       {/* Top Summary Row */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 gap-3">
         <div className="rounded-[24px] bg-[#776BBC] text-white p-5">
           <span className="text-xs font-medium text-white/85">Clean Rate</span>
           <p className="font-display text-3xl font-bold text-white tabular-nums mt-1">
@@ -109,8 +109,8 @@ export function AnalyticsView({ state, metrics }: AnalyticsViewProps) {
       </section>
 
       {/* Weekly / Monthly Recovery & Challenge Chart */}
-      <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+      <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-4 sm:p-5">
+        <div className="flex flex-col gap-3 mb-4">
           <div>
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-[#A297E8]" />
@@ -180,10 +180,10 @@ export function AnalyticsView({ state, metrics }: AnalyticsViewProps) {
           )}
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <div className="w-full">
           <svg
             viewBox={`0 0 ${chartWidth} ${chartHeight + 28}`}
-            className="w-full min-w-[460px] h-auto select-none"
+            className="w-full h-auto select-none"
             role="img"
             aria-label={`${windowDays}-day clean days, urges, and habit completion chart`}
           >
@@ -298,9 +298,9 @@ export function AnalyticsView({ state, metrics }: AnalyticsViewProps) {
         </div>
       </section>
 
-      {/* Bottom Grid: Trigger Patterns & Streak History */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-5 rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
+      {/* Bottom Stack: Trigger Patterns & Streak History */}
+      <div className="space-y-5">
+        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-5">
           <div className="flex items-center gap-2 mb-4">
             <Flame className="w-4 h-4 text-[#EE8408]" />
             <h2 className="font-display text-base font-semibold text-white">
@@ -362,7 +362,7 @@ export function AnalyticsView({ state, metrics }: AnalyticsViewProps) {
           </div>
         </section>
 
-        <section className="lg:col-span-7 rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
+        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-5">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-[#A297E8]" />

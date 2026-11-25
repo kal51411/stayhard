@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Cloud,
+  Copy,
   Lock,
   Mail,
   RefreshCw,
@@ -24,8 +26,11 @@ export function AuthView({
     authBusy,
     authError,
     authNotice,
+    unauthorizedDomain,
+    canOfferRedirectFallback,
     clearAuthMessages,
     signInWithGoogle,
+    signInWithGoogleRedirect,
     signUpWithEmail,
     signInWithEmail,
     resendVerificationEmail,
@@ -39,6 +44,18 @@ export function AuthView({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
+
+  const handleCopyDomain = async () => {
+    if (!unauthorizedDomain || typeof navigator === 'undefined') return;
+    try {
+      await navigator.clipboard.writeText(unauthorizedDomain);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,48 +165,10 @@ export function AuthView({
   }
 
   return (
-    <div className="min-h-screen bg-[#111018] text-white flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left on Desktop / Secondary on Mobile: Brand & Privacy Promise in Iris Violet */}
-        <section className="order-2 lg:order-1 lg:col-span-5 rounded-[28px] bg-[#776BBC] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-2xl font-bold tracking-tight text-white">
-                Stayhard
-              </span>
-              <span className="text-xs font-mono uppercase tracking-wider bg-black/25 px-3 py-1 rounded-full whitespace-nowrap shrink-0">
-                Private Vault
-              </span>
-            </div>
-
-            <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight text-white">
-              Your streaks and reflection logs, synced everywhere.
-            </h1>
-
-            <p className="text-sm text-white/85 leading-relaxed">
-              Sign in to back up every daily check-in, trigger pattern, and SOS rescue
-              across your phone and desktop—so your progress is never lost.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-4 border-t border-white/20 text-xs sm:text-sm">
-            <div className="flex items-center gap-3">
-              <Cloud className="w-4 h-4 shrink-0 text-white" />
-              <span>Real-time private cloud database sync</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Lock className="w-4 h-4 shrink-0 text-white" />
-              <span>Strict per-user access rules—zero public profiles</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Smartphone className="w-4 h-4 shrink-0 text-white" />
-              <span>Installable on Android, iOS &amp; desktop</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Right on Desktop / Primary Above-the-Fold on Mobile: Sign In / Create Account Card */}
-        <section className="order-1 lg:order-2 lg:col-span-7 rounded-[28px] bg-[#191724] border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between gap-5">
+    <div className="min-h-screen bg-[#0B0A10] text-white flex justify-center">
+      <div className="w-full max-w-[460px] min-h-screen bg-[#111018] sm:border-x sm:border-white/[0.08] p-4 py-6 flex flex-col gap-5 justify-center">
+        {/* Primary Above-the-Fold on Mobile: Sign In / Create Account Card */}
+        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-5 flex flex-col justify-between gap-5">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-lg sm:text-xl font-bold text-white whitespace-nowrap">
@@ -263,13 +242,46 @@ export function AuthView({
             {(localError || authError || authNotice) && (
               <div
                 role="status"
-                className={`rounded-2xl p-3.5 text-xs leading-relaxed ${
+                className={`rounded-2xl p-3.5 text-xs leading-relaxed space-y-2.5 ${
                   localError || authError
                     ? 'bg-rose-500/15 border border-rose-500/30 text-rose-200'
                     : 'bg-[#776BBC]/20 border border-[#776BBC]/40 text-white'
                 }`}
               >
-                {localError || authError || authNotice}
+                <p>{localError || authError || authNotice}</p>
+
+                {unauthorizedDomain && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyDomain()}
+                      className="min-h-[34px] px-3 rounded-full bg-white text-black text-[11px] font-semibold inline-flex items-center gap-1.5"
+                    >
+                      {copiedDomain ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied: {unauthorizedDomain}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Domain ({unauthorizedDomain})</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+
+                {canOfferRedirectFallback && (
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={() => void signInWithGoogleRedirect()}
+                    className="min-h-[34px] px-3 rounded-full bg-white text-black text-[11px] font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <span>Try Google Redirect Sign-In</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -358,7 +370,7 @@ export function AuthView({
             </form>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="pt-4 border-t border-white/[0.08] flex flex-col gap-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#776BBC] shrink-0" />
               <span>Private per-user database</span>
@@ -366,10 +378,41 @@ export function AuthView({
             <button
               type="button"
               onClick={onContinueOffline}
-              className="text-left sm:text-right text-slate-300 hover:text-white underline underline-offset-4 font-medium whitespace-nowrap shrink-0"
+              className="text-left text-slate-300 hover:text-white underline underline-offset-4 font-medium whitespace-nowrap shrink-0"
             >
               {offlineOptionLabel}
             </button>
+          </div>
+        </section>
+
+        {/* Brand & Privacy Promise in Iris Violet */}
+        <section className="rounded-[28px] bg-[#776BBC] text-white p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-display text-xl font-bold tracking-tight text-white">
+              Stayhard
+            </span>
+            <span className="text-[11px] font-mono uppercase tracking-wider bg-black/25 px-3 py-1 rounded-full whitespace-nowrap shrink-0">
+              Private Vault
+            </span>
+          </div>
+
+          <h1 className="font-display text-xl font-bold leading-tight text-white">
+            Your streaks and reflection logs, synced everywhere.
+          </h1>
+
+          <div className="space-y-2.5 pt-3 border-t border-white/20 text-xs">
+            <div className="flex items-center gap-2.5">
+              <Cloud className="w-4 h-4 shrink-0 text-white" />
+              <span>Real-time private cloud database sync</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Lock className="w-4 h-4 shrink-0 text-white" />
+              <span>Strict per-user access rules—zero public profiles</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Smartphone className="w-4 h-4 shrink-0 text-white" />
+              <span>Mobile-first installable app (Android &amp; iOS)</span>
+            </div>
           </div>
         </section>
       </div>

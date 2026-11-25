@@ -186,9 +186,9 @@ export function DailyTrackerView({
         </div>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="space-y-5">
         {/* Daily Status & Check-in Form */}
-        <section className="lg:col-span-7 rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
+        <section className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
             <div>
               <h2 className="font-display text-lg font-semibold text-white">
@@ -247,7 +247,7 @@ export function DailyTrackerView({
             </div>
 
             {/* Mood / Energy / Focus */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3">
               {[
                 { label: 'Mood', value: mood, setter: setMood },
                 { label: 'Energy', value: energy, setter: setEnergy },
@@ -324,7 +324,7 @@ export function DailyTrackerView({
             </p>
 
             <form onSubmit={handleUrgeSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <label
                     htmlFor="quick-urge-trigger"
@@ -387,7 +387,7 @@ export function DailyTrackerView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <div className="flex justify-between text-xs text-slate-400 mb-1.5">
                     <label htmlFor="quick-urge-intensity">Intensity</label>
@@ -465,8 +465,8 @@ export function DailyTrackerView({
           </div>
         </section>
 
-        {/* Right: Daily Discipline Challenges in Violet Card */}
-        <section className="lg:col-span-5 rounded-[28px] bg-[#776BBC] text-white p-6">
+        {/* Daily Discipline Challenges in Violet Card */}
+        <section className="rounded-[28px] bg-[#776BBC] text-white p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="font-display text-lg font-semibold text-white">

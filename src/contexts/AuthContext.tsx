@@ -1,15 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User,
 } from 'firebase/auth';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { auth, googleProvider } from '../lib/firebase';
 
 interface AuthContextValue {
@@ -18,8 +21,11 @@ interface AuthContextValue {
   authBusy: boolean;
   authError: string | null;
   authNotice: string | null;
+  unauthorizedDomain: string | null;
+  canOfferRedirectFallback: boolean;
   clearAuthMessages: () => void;
   signInWithGoogle: () => Promise<boolean>;
+  signInWithGoogleRedirect: () => Promise<void>;
   signUpWithEmail: (name: string, email: string, password: string) => Promise<boolean>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
   resendVerificationEmail: () => Promise<void>;
@@ -30,15 +36,25 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function getFirebaseErrorCode(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    return String((error as { code?: string }).code);
+  }
+  const msg = error instanceof Error ? error.message : String(error);
+  const match = msg.match(/auth\/[a-z0-9-]+/i);
+  return match ? match[0].toLowerCase() : '';
+}
+
 function mapFirebaseAuthError(error: unknown): string {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: string }).code)
-      : '';
+  const code = getFirebaseErrorCode(error);
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname : 'this domain';
 
   switch (code) {
+    case 'auth/unauthorized-domain':
+      return `Google Sign-In is blocked on "${currentHost}" because it is not listed under Firebase Authorized Domains yet (Project: ${firebaseConfig.projectId}). Add "${currentHost}" in Firebase Console -> Authentication -> Settings -> Authorized domains, or sign in with Email/Offline mode below.`;
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not enabled in this Firebase project yet. Enable Authentication -> Sign-in method -> Email/Password in Firebase Console, or use Continue with Google.';
+      return 'This sign-in provider is not enabled in Firebase Console yet. Enable it under Authentication -> Sign-in method, or use Continue Offline below.';
     case 'auth/email-already-in-use':
       return 'An account with this email already exists. Switch to Sign In or reset your password.';
     case 'auth/invalid-email':
@@ -50,13 +66,22 @@ function mapFirebaseAuthError(error: unknown): string {
     case 'auth/wrong-password':
       return 'Incorrect email or password. Double-check your credentials or reset your password.';
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before finishing.';
+      return 'Google sign-in popup was closed before completing. Tap Try Redirect Sign-In if your mobile browser closes popups.';
+    case 'auth/cancelled-popup-request':
+      return 'Another sign-in popup was already in progress. Tap Continue with Google once more.';
     case 'auth/popup-blocked':
-      return 'Your browser blocked the sign-in popup. Allow popups for this site and try again.';
+      return 'Your mobile browser blocked the Google sign-in popup. Trying redirect sign-in or allow popups for this site.';
+    case 'auth/operation-not-supported-in-this-environment':
+    case 'auth/web-storage-unsupported':
+      return 'This embedded mobile browser blocks Google popups or third-party storage. Open in Chrome/Safari or use Email Sign-Up / Offline mode.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using Email & Password. Sign in with your email/password instead.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a moment and try again.';
     case 'auth/network-request-failed':
       return 'Network error while reaching authentication servers. You can continue offline meanwhile.';
+    case 'auth/internal-error':
+      return 'Mobile browser blocked authentication cookies or popup window. Try opening in Chrome/Safari or use Redirect Sign-In.';
     default:
       return error instanceof Error ? error.message : 'Authentication failed.';
   }
@@ -68,28 +93,102 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
+  const [canOfferRedirectFallback, setCanOfferRedirectFallback] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
       setAuthReady(true);
     });
+
+    // Resolve any pending mobile signInWithRedirect return flow cleanly
+    void getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          setUser(result.user);
+          setAuthError(null);
+          setUnauthorizedDomain(null);
+          setCanOfferRedirectFallback(false);
+        }
+      })
+      .catch((error) => {
+        const code = getFirebaseErrorCode(error);
+        if (code === 'auth/unauthorized-domain' && typeof window !== 'undefined') {
+          setUnauthorizedDomain(window.location.hostname);
+        }
+        setAuthError(mapFirebaseAuthError(error));
+      });
+
     return () => unsubscribe();
   }, []);
 
   const clearAuthMessages = () => {
     setAuthError(null);
     setAuthNotice(null);
+    setUnauthorizedDomain(null);
+    setCanOfferRedirectFallback(false);
+  };
+
+  const signInWithGoogleRedirect = async (): Promise<void> => {
+    setAuthBusy(true);
+    setAuthError(null);
+    setAuthNotice('Redirecting to Google Sign-In...');
+    try {
+      await signInWithRedirect(auth, googleProvider);
+    } catch (error) {
+      const code = getFirebaseErrorCode(error);
+      if (code === 'auth/unauthorized-domain' && typeof window !== 'undefined') {
+        setUnauthorizedDomain(window.location.hostname);
+      }
+      setAuthNotice(null);
+      setAuthError(mapFirebaseAuthError(error));
+      setAuthBusy(false);
+    }
   };
 
   const signInWithGoogle = async (): Promise<boolean> => {
     setAuthBusy(true);
     setAuthError(null);
     setAuthNotice(null);
+    setUnauthorizedDomain(null);
+    setCanOfferRedirectFallback(false);
+
     try {
       await signInWithPopup(auth, googleProvider);
       return true;
     } catch (error) {
+      const code = getFirebaseErrorCode(error);
+      if (code === 'auth/unauthorized-domain' && typeof window !== 'undefined') {
+        setUnauthorizedDomain(window.location.hostname);
+        setAuthError(mapFirebaseAuthError(error));
+        return false;
+      }
+
+      // Automatically recover via redirect when mobile Safari/Chrome blocks popups
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          setAuthNotice('Popup blocked on mobile — switching to Google Redirect Sign-In...');
+          await signInWithRedirect(auth, googleProvider);
+          return true;
+        } catch (redirectErr) {
+          setAuthNotice(null);
+          setAuthError(mapFirebaseAuthError(redirectErr));
+          return false;
+        }
+      }
+
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/internal-error' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        setCanOfferRedirectFallback(true);
+      }
+
       setAuthError(mapFirebaseAuthError(error));
       return false;
     } finally {
@@ -105,6 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthBusy(true);
     setAuthError(null);
     setAuthNotice(null);
+    setUnauthorizedDomain(null);
     try {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       const trimmedName = name.trim();
@@ -128,6 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAuthBusy(true);
     setAuthError(null);
     setAuthNotice(null);
+    setUnauthorizedDomain(null);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       return true;
@@ -160,14 +261,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await auth.currentUser.reload();
       await auth.currentUser.getIdToken(true);
-      setUser(auth.currentUser ? ({ ...auth.currentUser } as User) : null);
-      // Force fresh reference from auth.currentUser cleanly via onAuthStateChanged/state
       const verified = Boolean(auth.currentUser?.emailVerified);
       setUser(auth.currentUser);
       if (verified) {
         setAuthNotice('Email verified! Cloud sync is now active.');
       } else {
-        setAuthNotice('Still waiting for email verification click. Check your inbox and try again.');
+        setAuthNotice(
+          'Still waiting for email verification click. Check your inbox and try again.'
+        );
       }
       return verified;
     } catch (error) {
@@ -219,8 +320,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authBusy,
         authError,
         authNotice,
+        unauthorizedDomain,
+        canOfferRedirectFallback,
         clearAuthMessages,
         signInWithGoogle,
+        signInWithGoogleRedirect,
         signUpWithEmail,
         signInWithEmail,
         resendVerificationEmail,

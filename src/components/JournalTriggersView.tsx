@@ -151,9 +151,9 @@ export function JournalTriggersView({
       </div>
 
       {activeSubTab === 'journal' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="space-y-5">
           {/* New Reflection Form in Iris Violet */}
-          <section className="lg:col-span-5 rounded-[28px] bg-[#776BBC] text-white p-6">
+          <section className="rounded-[28px] bg-[#776BBC] text-white p-5">
             <h2 className="font-display text-lg font-semibold text-white mb-1">
               New Journal Entry
             </h2>
@@ -262,7 +262,7 @@ export function JournalTriggersView({
           </section>
 
           {/* Journal Entries Feed */}
-          <section className="lg:col-span-7 space-y-4">
+          <section className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -337,9 +337,9 @@ export function JournalTriggersView({
           </section>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="space-y-5">
           {/* Log Trigger Form in Tangerine Amber */}
-          <section className="lg:col-span-5 rounded-[28px] bg-[#EE8408] text-neutral-950 p-6">
+          <section className="rounded-[28px] bg-[#EE8408] text-neutral-950 p-5">
             <h2 className="font-display text-lg font-bold text-neutral-950 mb-1">
               Log Trigger Event
             </h2>
@@ -464,8 +464,8 @@ export function JournalTriggersView({
           </section>
 
           {/* Trigger History & Summary */}
-          <section className="lg:col-span-7 space-y-6">
-            <div className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-6">
+          <section className="space-y-5">
+            <div className="rounded-[28px] bg-[#191724] border border-white/[0.08] p-5">
               <h2 className="font-display text-base font-semibold text-white mb-4">
                 Trigger Pattern Summary
               </h2>

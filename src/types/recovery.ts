@@ -2,6 +2,8 @@ export type NavTab =
   | 'dashboard'
   | 'tracker'
   | 'sos'
+  | 'camera'
+  | 'coach'
   | 'journal'
   | 'analytics'
   | 'settings';
@@ -114,4 +116,27 @@ export interface StreakMetrics {
   totalResistedUrges: number;
   cleanRatePercent: number;
   sosCompletions: number;
+}
+
+export type CameraSnapMode = 'boundary' | 'habit' | 'grounding';
+
+export interface ProofSnap {
+  id: string;
+  dateKey: string;
+  createdAt: string;
+  mode: CameraSnapMode;
+  imageDataUrl: string;
+  recognizedCue: string;
+  coachFeedback: string;
+  linkedChallengeId?: string;
+}
+
+export interface AiCoachAnalysis {
+  headline: string;
+  riskWindow: string;
+  strengthPattern: string;
+  todaysFocusAction: string;
+  suggestedAdjustments: string[];
+  recommendedChallengeId?: string;
+  recommendedSosMode: '4-7-8' | 'box' | 'sigh';
 }

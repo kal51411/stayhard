@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Circle,
   Pause,
@@ -14,6 +15,7 @@ import { SOS_HORIZON_IMAGE } from '../utils/visualAssets';
 
 interface UrgeSosViewProps {
   onOpenSanctuary3D: () => void;
+  onOpenCamera?: () => void;
   onCompleteSos: (payload: {
     trigger: TriggerType;
     intensity: number;
@@ -113,6 +115,7 @@ const INITIAL_SECONDS = 300;
 
 export function UrgeSosView({
   onOpenSanctuary3D,
+  onOpenCamera,
   onCompleteSos,
 }: UrgeSosViewProps) {
   const [secondsLeft, setSecondsLeft] = useState<number>(INITIAL_SECONDS);
@@ -233,9 +236,9 @@ export function UrgeSosView({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: 5-Minute Emergency Timer in Warm Tangerine Amber Card */}
-        <section className="lg:col-span-7 rounded-[32px] bg-[#EE8408] text-neutral-950 p-6 lg:p-8">
+      <div className="space-y-5">
+        {/* 5-Minute Emergency Timer in Warm Tangerine Amber Card */}
+        <section className="rounded-[28px] bg-[#EE8408] text-neutral-950 p-5">
           <div className="space-y-4 mb-6">
             <div>
               <h2 className="font-display text-xl font-bold text-neutral-950">
@@ -247,19 +250,19 @@ export function UrgeSosView({
             </div>
 
             {/* Breathing Pattern Selector */}
-            <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-black/15">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-full bg-black/15">
               {(Object.keys(BREATHING_MODES) as BreathingMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => handleModeChange(mode)}
-                  className={`min-h-[36px] px-4 rounded-full text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] px-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap truncate ${
                     breathingMode === mode
                       ? 'bg-black text-white'
                       : 'text-neutral-950 hover:bg-white/30'
                   }`}
                 >
-                  {BREATHING_MODES[mode].name}
+                  {mode === '4-7-8' ? '4-7-8 Calm' : mode === 'box' ? 'Box Breath' : 'Deep Sigh'}
                 </button>
               ))}
             </div>
@@ -409,9 +412,9 @@ export function UrgeSosView({
           </div>
         </section>
 
-        {/* Right: 5-4-3-2-1 Grounding (Iris Violet) & Immediate Redirects */}
-        <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-[28px] bg-[#776BBC] text-white p-6">
+        {/* 5-4-3-2-1 Grounding (Iris Violet) & Immediate Redirects */}
+        <div className="space-y-5">
+          <section className="rounded-[28px] bg-[#776BBC] text-white p-5">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display text-lg font-semibold text-white">
@@ -452,9 +455,20 @@ export function UrgeSosView({
                 );
               })}
             </div>
+
+            {onOpenCamera && (
+              <button
+                type="button"
+                onClick={onOpenCamera}
+                className="mt-3 w-full min-h-[44px] px-4 rounded-full bg-black text-white hover:bg-neutral-900 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+              >
+                <Camera className="w-4 h-4 shrink-0" />
+                <span>Take a Grounding Photo to Break the Loop</span>
+              </button>
+            )}
           </section>
 
-          <section className="relative rounded-[28px] overflow-hidden bg-[#191724] border border-white/[0.08] p-6">
+          <section className="relative rounded-[28px] overflow-hidden bg-[#191724] border border-white/[0.08] p-5">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-display text-base font-semibold text-white">

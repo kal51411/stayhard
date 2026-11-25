@@ -4,6 +4,7 @@ import type {
   DayStatus,
   JournalEmotion,
   NavTab,
+  ProofSnap,
   RecoveryState,
   ReminderItem,
   TimeOfDay,
@@ -52,16 +53,28 @@ import {
   toggleChallengeInFirestore,
   toggleReminderInFirestore,
 } from './services/firestoreSync';
+import { loadProofSnaps, saveProofSnaps } from './utils/cameraSnaps';
+import {
+  loadFocusLockStats,
+  recordFocusSprintComplete,
+  type FocusLockStats,
+} from './utils/milestones';
 import { AuthView } from './components/AuthView';
 import { LayoutShell } from './components/LayoutShell';
 import { DashboardView } from './components/DashboardView';
 import { DailyTrackerView } from './components/DailyTrackerView';
 import { UrgeSosView } from './components/UrgeSosView';
+import { CameraCheckInView } from './components/CameraCheckInView';
+import { AiCoachView } from './components/AiCoachView';
 import { JournalTriggersView } from './components/JournalTriggersView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { SettingsRemindersView } from './components/SettingsRemindersView';
 import { RelapseRecoveryModal } from './components/RelapseRecoveryModal';
 import { FocusSanctuary3D } from './components/FocusSanctuary3D';
+import { MovementStudioModal } from './components/MovementStudioModal';
+import { BhagavadGitaModal } from './components/BhagavadGitaModal';
+import { FocusSprintModal } from './components/FocusSprintModal';
+import { StreakMilestonesModal } from './components/StreakMilestonesModal';
 
 export default function App() {
   const { user, authReady, signOutUser } = useAuth();
@@ -74,11 +87,31 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [relapseModalOpen, setRelapseModalOpen] = useState<boolean>(false);
-  const [sanctuary3DOpen, setSanctuary3DOpen] = useState<boolean>(false);
+  const [movementStudioOpen, setMovementStudioOpen] = useState<boolean>(false);
+  const [gitaReaderOpen, setGitaReaderOpen] = useState<boolean>(false);
+  const [focusLockOpen, setFocusLockOpen] = useState<boolean>(false);
+  const [milestonesOpen, setMilestonesOpen] = useState<boolean>(false);
+  const [sanctuaryConfig, setSanctuaryConfig] = useState<{
+    open: boolean;
+    initialMinutes: number;
+    modeTitle: string;
+    completeChallengeOnFinish: boolean;
+  }>({
+    open: false,
+    initialMinutes: 5,
+    modeTitle: '3D Nature Sanctuary',
+    completeChallengeOnFinish: false,
+  });
   const [dueReminderText, setDueReminderText] = useState<string | null>(null);
   const [lastTriggeredMinute, setLastTriggeredMinute] = useState<string>('');
   const [hourlyQuotes, setHourlyQuotes] = useState<HourlyQuoteSettings>(() =>
     loadHourlyQuoteSettings()
+  );
+  const [proofSnaps, setProofSnaps] = useState<ProofSnap[]>(() =>
+    loadProofSnaps()
+  );
+  const [focusStats, setFocusStats] = useState<FocusLockStats>(() =>
+    loadFocusLockStats()
   );
 
   const initializedUidRef = useRef<string | null>(null);
@@ -86,6 +119,10 @@ export default function App() {
   useEffect(() => {
     saveHourlyQuoteSettings(hourlyQuotes);
   }, [hourlyQuotes]);
+
+  useEffect(() => {
+    saveProofSnaps(proofSnaps);
+  }, [proofSnaps]);
 
   // Throw fatal Firestore permission/validation errors cleanly to ErrorBoundary
   if (fatalSyncError) {
@@ -289,6 +326,15 @@ export default function App() {
     setLocalState((prev) => toggleChallengeForDate(prev, dateKey, challengeId));
   };
 
+  const handleMarkChallengeDoneToday = (challengeId: string, label: string) => {
+    const alreadyDone =
+      state.dayLogs[todayKey]?.completedChallengeIds?.includes(challengeId) ?? false;
+    if (!alreadyDone) {
+      handleToggleChallenge(todayKey, challengeId);
+    }
+    setDueReminderText(`Completed today: ${label}`);
+  };
+
   const handleAddChallenge = (challenge: Omit<ChallengeItem, 'id' | 'active'>) => {
     if (isCloudActive && user) {
       runCloudWrite(addChallengeInFirestore(user.uid, challenge));
@@ -447,6 +493,7 @@ export default function App() {
   };
 
   const handleResetBlank = () => {
+    setProofSnaps([]);
     if (isCloudActive && user) {
       const displayName =
         user.displayName || user.email?.split('@')[0] || 'Stayhard Member';
@@ -565,8 +612,22 @@ export default function App() {
           <DashboardView
             state={state}
             metrics={metrics}
+            proofSnapsCount={proofSnaps.length}
+            focusStats={focusStats}
             onNavigate={setActiveTab}
             onToggleChallenge={(id) => handleToggleChallenge(todayKey, id)}
+            onOpenMovementStudio={() => setMovementStudioOpen(true)}
+            onOpenBreathingStudio={() =>
+              setSanctuaryConfig({
+                open: true,
+                initialMinutes: 10,
+                modeTitle: '10-Min Nature Breathing',
+                completeChallengeOnFinish: true,
+              })
+            }
+            onOpenGitaReader={() => setGitaReaderOpen(true)}
+            onOpenFocusLock={() => setFocusLockOpen(true)}
+            onOpenMilestones={() => setMilestonesOpen(true)}
             onQuickMarkCleanToday={handleQuickMarkCleanToday}
             onOpenRelapseModal={() => setRelapseModalOpen(true)}
           />
@@ -586,8 +647,46 @@ export default function App() {
 
         {activeTab === 'sos' && (
           <UrgeSosView
-            onOpenSanctuary3D={() => setSanctuary3DOpen(true)}
+            onOpenSanctuary3D={() =>
+              setSanctuaryConfig({
+                open: true,
+                initialMinutes: 5,
+                modeTitle: '5-Min SOS Sanctuary',
+                completeChallengeOnFinish: false,
+              })
+            }
+            onOpenCamera={() => setActiveTab('camera')}
             onCompleteSos={handleCompleteSos}
+          />
+        )}
+
+        {activeTab === 'camera' && (
+          <CameraCheckInView
+            state={state}
+            proofSnaps={proofSnaps}
+            onSaveSnap={(snap) => setProofSnaps((prev) => [snap, ...prev].slice(0, 15))}
+            onDeleteSnap={(id) =>
+              setProofSnaps((prev) => prev.filter((s) => s.id !== id))
+            }
+            onToggleChallenge={handleToggleChallenge}
+            onSaveReflectionNote={(title, body) =>
+              handleAddJournal({
+                dateKey: todayKey,
+                title,
+                emotion: 'Focused',
+                body,
+              })
+            }
+          />
+        )}
+
+        {activeTab === 'coach' && (
+          <AiCoachView
+            state={state}
+            metrics={metrics}
+            proofSnaps={proofSnaps}
+            onNavigate={setActiveTab}
+            onToggleChallenge={(id) => handleToggleChallenge(todayKey, id)}
           />
         )}
 
@@ -634,9 +733,79 @@ export default function App() {
       />
 
       <FocusSanctuary3D
-        isOpen={sanctuary3DOpen}
+        isOpen={sanctuaryConfig.open}
         currentStreak={metrics.currentStreak}
-        onClose={() => setSanctuary3DOpen(false)}
+        initialMinutes={sanctuaryConfig.initialMinutes}
+        modeTitle={sanctuaryConfig.modeTitle}
+        onCompleteSession={
+          sanctuaryConfig.completeChallengeOnFinish
+            ? () =>
+                handleMarkChallengeDoneToday(
+                  'ch-meditation',
+                  '10-min Mindful Breathing'
+                )
+            : undefined
+        }
+        onClose={() =>
+          setSanctuaryConfig((prev) => ({ ...prev, open: false }))
+        }
+      />
+
+      <MovementStudioModal
+        isOpen={movementStudioOpen}
+        isAlreadyCompletedToday={
+          state.dayLogs[todayKey]?.completedChallengeIds?.includes('ch-exercise') ??
+          false
+        }
+        onCompleteSession={() =>
+          handleMarkChallengeDoneToday(
+            'ch-exercise',
+            '20-min Movement or Workout'
+          )
+        }
+        onClose={() => setMovementStudioOpen(false)}
+      />
+
+      <BhagavadGitaModal
+        isOpen={gitaReaderOpen}
+        isAlreadyCompletedToday={
+          state.dayLogs[todayKey]?.completedChallengeIds?.includes('ch-reading') ??
+          false
+        }
+        onCompleteSession={() =>
+          handleMarkChallengeDoneToday(
+            'ch-reading',
+            'Bhagavad Gita · 15 Verses'
+          )
+        }
+        onClose={() => setGitaReaderOpen(false)}
+      />
+
+      <FocusSprintModal
+        isOpen={focusLockOpen}
+        isAlreadyCompletedToday={
+          state.dayLogs[todayKey]?.completedChallengeIds?.includes('ch-deepwork') ??
+          false
+        }
+        focusStats={focusStats}
+        onCompleteSprint={(minutes, distractionLabel) => {
+          const nextStats = recordFocusSprintComplete(minutes, distractionLabel);
+          setFocusStats(nextStats);
+          handleMarkChallengeDoneToday(
+            'ch-deepwork',
+            `Focus Lock (${minutes}m · ${distractionLabel})`
+          );
+        }}
+        onClose={() => setFocusLockOpen(false)}
+      />
+
+      <StreakMilestonesModal
+        isOpen={milestonesOpen}
+        state={state}
+        metrics={metrics}
+        proofSnapsCount={proofSnaps.length}
+        focusStats={focusStats}
+        onClose={() => setMilestonesOpen(false)}
       />
     </>
   );
